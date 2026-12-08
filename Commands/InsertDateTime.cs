@@ -1,5 +1,6 @@
 ﻿using Avalonia.Controls;
 using Avalonia.Input;
+using AvaloniaEdit;
 
 namespace TimeLog.Commands
 {
@@ -14,11 +15,11 @@ namespace TimeLog.Commands
             InsertText(_state.TextBox, $"{DateTime.Now.ToLongDateString()} {DateTime.Now.ToLongTimeString()}");
         }
 
-        private static void InsertText(TextBox textBox, string text)
+        private static void InsertText(TextEditor textBox, string text)
         {
             textBox.SelectedText = text;
-            textBox.ClearSelection();
-            textBox.CaretIndex += text.Length;
+            textBox.TextArea.ClearSelection();
+            textBox.CaretOffset += text.Length;
         }
 
         public override string Name { get; } = "Insert date";

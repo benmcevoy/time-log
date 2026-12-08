@@ -61,7 +61,7 @@ namespace TimeLog
             var text = "\r\n" + DateTime.Today.ToString(LogParser.LogDateFormat) + "\r\n" + LogParser.TheIdealLine + "\r\n";
 
             _state.TextBox.SelectedText = text;
-            _state.TextBox.ClearSelection();
+            _state.TextBox.TextArea.ClearSelection();
         }
 
         private static int RoundToNearest(int value, int roundTo, bool useCeiling = false)

@@ -4,5 +4,6 @@
     RequestedThemeVariant="Dark">
     <Application.Styles>
         <SimpleTheme />
+        <StyleInclude Source="avares://AvaloniaEdit/Themes/Simple/AvaloniaEdit.xaml" />
     </Application.Styles>
 </Application>

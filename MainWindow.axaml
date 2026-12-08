@@ -3,6 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:f="clr-namespace:TimeLog"
     xmlns:vm="using:TimeLog"
+    xmlns:avaloniaEdit="clr-namespace:AvaloniaEdit;assembly=AvaloniaEdit"
     x:DataType="vm:MainViewModel"
     TextElement.FontFamily="FreeMono"
     Icon="resm:TimeLog.Windows_TimeLog_Icon.ico"
@@ -34,11 +35,10 @@
             <RowDefinition Height="22" />
         </Grid.RowDefinitions>
 
-        <TextBox x:Name="tb" Grid.Column="0" Text="{Binding Text}"
-            AcceptsReturn="True" AcceptsTab="True"
-        >
+        <!-- textEditor text is normal property - bind in the viewmodel -->
+        <avaloniaEdit:TextEditor x:Name="tb" Grid.Column="0">
             <!-- TODO: show line number down the side -->
-            <TextBox.ContextMenu>
+            <avaloniaEdit:TextEditor.ContextMenu>
                 <ContextMenu>
                     <MenuItem Command="{Binding Cut}" Header="Cut" />
                     <MenuItem Command="{Binding Copy}" Header="Copy" />
@@ -55,8 +55,8 @@
                     </MenuItem>
 
                 </ContextMenu>
-            </TextBox.ContextMenu>
-        </TextBox>
+            </avaloniaEdit:TextEditor.ContextMenu>
+        </avaloniaEdit:TextEditor>
 
         <GridSplitter
             ResizeDirection="Columns"

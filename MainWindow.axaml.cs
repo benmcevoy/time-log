@@ -4,6 +4,7 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Templates;
 using Avalonia.Interactivity;
 using Avalonia.Media.TextFormatting;
+using Avalonia.Threading;
 using TimeLog.Data;
 using TimeLog.Lexer;
 using TimeLog.Parser;
@@ -12,10 +13,6 @@ namespace TimeLog
 {
     public partial class MainWindow : Window
     {
-        private TextLayout? _textBoxLayout;
-        private ScrollViewer? _textBoxScrollViewer;
-
-
         public MainWindow()
         {
             InitializeComponent();
@@ -46,7 +43,7 @@ namespace TimeLog
             var scrollToLine = ViewModel.LineNumber;
             var offset = (last - first) / 2;
             var currentline = first + offset;
-            var totalLines = _textBoxLayout!.TextLines.Count;
+            var totalLines = tb.Document.LineCount;
 
             // scroll up/down - try to offset it to the middle of the view
             scrollToLine = (scrollToLine <= currentline)
@@ -64,13 +61,11 @@ namespace TimeLog
             Loaded -= MainWindow_Loaded;
             ViewModel.PropertyChanged += ViewModel_PropertyChanged;
 
-            var sv = tb.GetTemplateDescendants().OfType<ScrollViewer>().First();
-            var tp = tb.GetTemplateDescendants().OfType<TextPresenter>().First();
+            tb.Text = ViewModel.Text;
+            tb.TextChanged += (_, _) => ViewModel.Text = tb.Text;
 
-            _textBoxLayout = tp.TextLayout;
-            _textBoxScrollViewer = sv;
-
-            tb.ScrollToLine(tb.GetLineCount() - 1);
+            tb.CaretOffset = tb.Document.TextLength;
+            Dispatcher.UIThread.Post(() => tb.ScrollToLine(tb.Document.LineCount));
 
             ViewModel.Synchronize += ViewModel_Synchronize;
         }
@@ -86,19 +81,16 @@ namespace TimeLog
 
         private int GetFirstVisibleLine()
         {
-            var top = new Point(0, _textBoxScrollViewer!.Offset.Y);
-            var hit = _textBoxLayout!.HitTestPoint(top);
-
-            return _textBoxLayout.GetLineIndexFromCharacterIndex(hit.CharacterHit.FirstCharacterIndex, false);
+            var tv = tb.TextArea.TextView;
+            tv.EnsureVisualLines();
+            return tv.VisualLines.First().FirstDocumentLine.LineNumber;
         }
 
         private int GetLastVisibleLine()
         {
-            var top = new Point(0, _textBoxScrollViewer!.Offset.Y);
-            var bottom = new Point(0, top.Y + _textBoxScrollViewer!.Viewport.Height);
-            var hit = _textBoxLayout!.HitTestPoint(bottom);
-
-            return _textBoxLayout.GetLineIndexFromCharacterIndex(hit.CharacterHit.FirstCharacterIndex, false);
+            var tv = tb.TextArea.TextView;
+            tv.EnsureVisualLines();
+            return tv.VisualLines.Last().LastDocumentLine.LineNumber;
         }
 
         private void FindDay()

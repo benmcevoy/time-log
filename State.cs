@@ -2,6 +2,7 @@
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Templates;
 using Avalonia.Media.TextFormatting;
+using AvaloniaEdit;
 
 namespace TimeLog
 {
@@ -10,7 +11,7 @@ namespace TimeLog
         private TextLayout? _textBoxLayout;
         private ScrollViewer? _textBoxScrollViewer;
 
-        internal State(Window owner, TextBox textBox)
+        internal State(Window owner, TextEditor textBox)
         {
             Owner = owner;
             TextBox = textBox;
@@ -18,7 +19,7 @@ namespace TimeLog
 
         public Window Owner { get; }
 
-        public TextBox TextBox { get; }
+        public TextEditor TextBox { get; }
 
         public TextLayout? TextBox_TextLayout
         {

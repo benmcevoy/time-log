@@ -20,7 +20,7 @@ namespace TimeLog.Commands.Find
             var textToFind = FindText;
             var textToFindLength = FindText.Length;
             // adding the SelectedText.Length means we always move forward
-            var start = state.TextBox.CaretIndex + state.TextBox.SelectedText.Length;
+            var start = state.TextBox.CaretOffset + state.TextBox.SelectedText.Length;
             // this is very inefficient, should be paging the text in and searching the page
             // but so should so the textbox, so sue me.
             var textToSearch = state.TextBox.Text ?? "";
@@ -36,11 +36,10 @@ namespace TimeLog.Commands.Find
             // really not found
             if (foundIndex <= 0) return;
 
-            state.TextBox.CaretIndex = foundIndex;
-            state.TextBox.ClearSelection();
+            state.TextBox.CaretOffset = foundIndex;
+            state.TextBox.TextArea.ClearSelection();
 
-            state.TextBox.SelectionStart = foundIndex;
-            state.TextBox.SelectionEnd = foundIndex + textToFindLength;
+            state.TextBox.Select(foundIndex, textToFindLength);
         }
 
         public static void FindPrevious(State state)
@@ -55,8 +54,8 @@ namespace TimeLog.Commands.Find
 
             var textToFind = FindText;
             var textToFindLength = textToFind.Length;
-            // adding the SelectedText.Length means we always move backward
-            var start = state.TextBox.CaretIndex - state.TextBox.SelectedText.Length;
+            // adding the SelectedText.LengOffset means we always move backward
+            var start = state.TextBox.CaretOffset - state.TextBox.SelectedText.Length;
             // this is very inefficient, should be paging the text in and searching the page
             // but so should so the textbox, so sue me.
             var textToSearch = state.TextBox.Text ?? "";
@@ -72,10 +71,9 @@ namespace TimeLog.Commands.Find
             // really not found
             if (foundIndex <= 0) return;
 
-            state.TextBox.CaretIndex = foundIndex;
-            state.TextBox.ClearSelection();
-            state.TextBox.SelectionStart = foundIndex;
-            state.TextBox.SelectionEnd = foundIndex + textToFindLength;
+            state.TextBox.CaretOffset = foundIndex;
+            state.TextBox.TextArea.ClearSelection();
+            state.TextBox.Select(foundIndex, textToFindLength);
         }
 
         public override void Execute(object? parameter)

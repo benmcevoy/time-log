@@ -36,7 +36,7 @@
         </Grid.RowDefinitions>
 
         <!-- textEditor text is normal property - bind in the viewmodel -->
-        <avaloniaEdit:TextEditor x:Name="tb" Grid.Column="0">
+        <avaloniaEdit:TextEditor x:Name="tb" Grid.Column="0" Padding="4">
             <!-- TODO: show line number down the side -->
             <avaloniaEdit:TextEditor.ContextMenu>
                 <ContextMenu>

@@ -38,13 +38,12 @@ namespace TimeLog.Commands.Find
 
             state.TextBox.CaretOffset = foundIndex;
             state.TextBox.TextArea.ClearSelection();
-
             state.TextBox.Select(foundIndex, textToFindLength);
+            state.TextBox.ScrollToLine(state.TextBox.Document.GetLineByOffset(foundIndex).LineNumber);
         }
 
         public static void FindPrevious(State state)
         {
-
             // null or empty - whitespace is OK
             if (string.IsNullOrEmpty(FindText))
             {
@@ -74,6 +73,7 @@ namespace TimeLog.Commands.Find
             state.TextBox.CaretOffset = foundIndex;
             state.TextBox.TextArea.ClearSelection();
             state.TextBox.Select(foundIndex, textToFindLength);
+            state.TextBox.ScrollToLine(state.TextBox.Document.GetLineByOffset(foundIndex).LineNumber);
         }
 
         public override void Execute(object? parameter)

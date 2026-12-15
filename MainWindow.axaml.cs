@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Templates;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
 using Avalonia.Threading;
 using TimeLog.Data;
@@ -28,6 +29,10 @@ namespace TimeLog
                 new State(this, tb));
 
             DataContext = ViewModel;
+
+            // styles
+            tb.TextArea.TextView.LinkTextForegroundBrush = new SolidColorBrush(Color.Parse("#82b0fa"));
+            
         }
 
         private void ViewModel_Synchronize(object? sender, EventArgs e)

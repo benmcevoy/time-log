@@ -1,19 +1,48 @@
-﻿using Avalonia;
+﻿using System.Runtime.InteropServices;
 using Avalonia.Controls;
-using Avalonia.Controls.Presenters;
-using Avalonia.Controls.Templates;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
-using Avalonia.Media.TextFormatting;
 using Avalonia.Threading;
+using AvaloniaEdit;
+using AvaloniaEdit.CodeCompletion;
+using AvaloniaEdit.Document;
+using AvaloniaEdit.Editing;
+using AvaloniaEdit.Utils;
 using TimeLog.Data;
 using TimeLog.Lexer;
 using TimeLog.Parser;
 
 namespace TimeLog
 {
+
+    public class KeywordCompletionData : ICompletionData
+    {
+        public KeywordCompletionData(string text)
+        {
+            Content = text;
+            Text = $"{text}. ";
+        }
+        public IImage Image => null;
+
+        public string Text { get; }
+
+        public object Content { get; }
+
+        public object Description => null;
+
+        public double Priority => 0;
+
+        public void Complete(TextArea textArea, ISegment completionSegment,
+            EventArgs insertionRequestEventArgs)
+        {
+            textArea.Document.Replace(completionSegment, Text);
+        }
+    }
+
     public partial class MainWindow : Window
     {
+        CompletionWindow completionWindow;
         public MainWindow()
         {
             InitializeComponent();
@@ -32,7 +61,60 @@ namespace TimeLog
 
             // styles
             tb.TextArea.TextView.LinkTextForegroundBrush = new SolidColorBrush(Color.Parse("#82b0fa"));
-            
+            tb.TextArea.TextEntering += textEditor_TextArea_TextEntering;
+
+            tb.TextArea.KeyDown += (s, e) =>
+            {
+                if (e.Key == Key.Enter && e.KeyModifiers.HasFlag(KeyModifiers.Alt))
+                {
+                    ShowCompletion();
+                    //    e.Handled = true;
+                }
+
+                if (e.Key == Key.Delete && e.KeyModifiers == KeyModifiers.Shift)
+                {
+                    AvaloniaEditCommands.DeleteLine.Execute(null, tb.TextArea);
+                    e.Handled = true;
+                }
+            };
+        }
+
+        void ShowCompletion()
+        {
+            var doc = tb.Document;
+            var caretOffset = tb.CaretOffset;
+            var line = doc.GetLineByOffset(caretOffset);
+
+            var start = caretOffset;
+            while (start > line.Offset && (char.IsLetterOrDigit(doc.GetCharAt(start - 1)) || doc.GetCharAt(start - 1) == '-' ))
+                start--;
+
+            completionWindow = new CompletionWindow(tb.TextArea);
+            completionWindow.Closed += (_, _) => completionWindow = null;
+
+            completionWindow.StartOffset = start;
+
+            completionWindow.CompletionList.CompletionData
+                .AddRange(ViewModel.Keywords.Select(x => new KeywordCompletionData(x)));
+
+            completionWindow.Show();
+
+            completionWindow.CompletionList.SelectItem(doc.GetText(start, caretOffset - start));
+        }
+
+        void textEditor_TextArea_TextEntering(object sender, TextInputEventArgs e)
+        {
+            if (e.Text.Length > 0 && completionWindow != null)
+            {
+                if (!char.IsLetterOrDigit(e.Text[0]))
+                {
+                    // Whenever a non-letter is typed while the completion window is open,
+                    // insert the currently selected element.
+                    completionWindow.CompletionList.RequestInsertion(e);
+                }
+            }
+            // Do not set e.Handled=true.
+            // We still want to insert the character that was typed.
         }
 
         private void ViewModel_Synchronize(object? sender, EventArgs e)
@@ -73,6 +155,8 @@ namespace TimeLog
             Dispatcher.UIThread.Post(() => tb.ScrollToLine(tb.Document.LineCount));
 
             ViewModel.Synchronize += ViewModel_Synchronize;
+
+            completionWindow = new CompletionWindow(tb.TextArea);
         }
 
         void MainWindow_Closing(object? sender, WindowClosingEventArgs e)
